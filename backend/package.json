@@ -18,6 +18,7 @@
     "test:cov": "jest --coverage",
     "test:unit": "jest --runInBand --testPathPatterns=test/unit",
     "test:e2e": "jest --runInBand --testPathPatterns=test/e2e",
+    "test:architecture": "jest --runInBand --testPathPatterns=test/architecture",
     "migration:run": "typeorm-ts-node-commonjs migration:run -d src/database/data-source.ts",
     "migration:revert": "typeorm-ts-node-commonjs migration:revert -d src/database/data-source.ts"
   },
