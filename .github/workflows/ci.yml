@@ -58,6 +58,9 @@ jobs:
       - name: Ejecutar tests unitarios con coverage
         run: npm run test:unit -- --coverage --coverageDirectory=coverage/unit
 
+      - name: Ejecutar tests de arquitectura
+        run: npm run test:architecture
+
       - name: Detectar coverage unitario
         id: unit_coverage
         if: ${{ always() }}
