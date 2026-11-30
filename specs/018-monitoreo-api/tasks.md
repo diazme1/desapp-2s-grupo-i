@@ -4,7 +4,7 @@
 
 **Prerequisites**: `plan.md`, `spec.md`, `research.md`, `data-model.md` y `contracts/monitoring-api.md`.
 
-**Tests**: Las tareas unitarias y end to end siguen pendientes; en esta implementación se verificó la compilación.
+**Tests**: Las pruebas unitarias están añadidas y ejecutadas; las pruebas end to end quedan pendientes.
 
 **Organization**: Dos historias independientes después de crear los contratos y registrar el módulo.
 
@@ -33,7 +33,7 @@
 
 **Independent Test**: `GET /health` conserva su respuesta; readiness responde según la disponibilidad real de PostgreSQL; `/info` no filtra configuración.
 
-- [ ] T004 [US1] Agregar tests unitarios de readiness disponible, readiness no disponible e información de aplicación en `backend/test/unit/health/readiness.service.spec.ts` y `backend/test/unit/health/application-info.service.spec.ts`.
+- [x] T004 [US1] Agregar tests unitarios de readiness disponible, readiness no disponible e información de aplicación en `backend/test/unit/health/readiness.service.spec.ts` y `backend/test/unit/health/application-info.service.spec.ts`.
 - [x] T005 [US1] Implementar el adapter de readiness con `SELECT 1` y resultado sin detalles de error en `backend/src/health/adapters/database-readiness.adapter.ts`.
 - [x] T006 [US1] Implementar `ReadinessService` y su endpoint con respuestas 200/503 en `backend/src/health/readiness.service.ts` y `backend/src/health/readiness.controller.ts`.
 - [x] T007 [US1] Implementar el servicio y endpoint público de información en `backend/src/health/application-info.service.ts` y `backend/src/health/application-info.controller.ts`.
@@ -48,7 +48,7 @@
 
 **Independent Test**: Consultar el endpoint con y sin corrida activa y comparar estrategia, cobertura, timestamp y contadores con PostgreSQL.
 
-- [ ] T010 [US2] Crear tests unitarios para el mapeo del repository, valores sin corrida y error HTTP 503 en `backend/test/unit/monitoring/monitoring.service.spec.ts`.
+- [x] T010 [US2] Crear tests unitarios para el mapeo del repository, valores sin corrida y error HTTP 503 en `backend/test/unit/monitoring/monitoring.service.spec.ts` y `backend/test/unit/monitoring/typeorm-monitoring-metrics.repository.spec.ts`.
 - [x] T011 [US2] Implementar la lectura agregada de corrida activa, tokens superadmin y operaciones en una sola consulta en `backend/src/monitoring/persistence/typeorm-monitoring-metrics.repository.ts`.
 - [x] T012 [US2] Implementar `MonitoringService` con manejo de datos ausentes y errores de persistencia en `backend/src/monitoring/monitoring.service.ts`.
 - [x] T013 [US2] Implementar `GET /monitoring/metrics` y registrar controller, provider y DatabaseModule en `backend/src/monitoring/monitoring.controller.ts` y `backend/src/monitoring/monitoring.module.ts`.
@@ -62,7 +62,7 @@
 
 - [x] T015 Actualizar documentación Swagger y la colección Postman con readiness, info y métricas en `backend/src/configure-app.ts` y `docs/postman/app-base.postman_collection.json`.
 - [x] T016 Actualizar los pasos y resultados de validación en `specs/018-monitoreo-api/quickstart.md`.
-- [x] T017 Ejecutar el build y registrar el resultado en `specs/018-monitoreo-api/quickstart.md`.
+- [x] T017 Ejecutar el build y las pruebas unitarias con coverage; registrar el resultado en `specs/018-monitoreo-api/quickstart.md`.
 
 ## Dependencies
 

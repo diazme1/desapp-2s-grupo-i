@@ -14,7 +14,7 @@ Extender `HealthModule` con readiness e información mínima de aplicación, pre
 
 **Storage**: PostgreSQL existente; no requiere migraciones
 
-**Testing**: Las tareas unitarias y end to end están pendientes en `tasks.md`; esta implementación verificó la compilación.
+**Testing**: Se agregaron y ejecutaron pruebas unitarias de probes, controllers, services, repository, módulos y configuración Swagger. Las pruebas end to end siguen pendientes en `tasks.md`.
 
 **Target Platform**: API NestJS y GitHub Actions
 
@@ -34,7 +34,7 @@ Extender `HealthModule` con readiness e información mínima de aplicación, pre
 | II. Arquitectura en capas | PASS | Controller delega en Service; Services usan puertos; adapters/repositorios contienen los accesos a persistencia. |
 | III. Modelo rico | PASS | Solo se exponen datos agregados de lectura; no se modifica estado del dominio. |
 | IV. Cada validación en su nivel | N/A | No agrega comandos de negocio ni validación de requests. |
-| V. Tests y protección de tests existentes | PENDING | Las pruebas unitarias y end to end están identificadas en `tasks.md`, pero no se agregaron en esta implementación. |
+| V. Tests y protección de tests existentes | PASS | Se agregan pruebas unitarias para los flujos nuevos; las pruebas existentes no se modifican. Las pruebas end to end siguen identificadas como pendientes. |
 | VI. Definición de terminado | PASS | Swagger/OpenAPI y Postman se actualizan; `/health` mantiene su contrato. |
 | VII. Idioma | PASS | Contratos, documentación y mensajes quedan en español; los identificadores siguen las convenciones existentes. |
 | VIII. Operaciones transaccionales | PASS | Todas las consultas son de solo lectura y no cambian las transacciones de mercado. |

@@ -31,4 +31,9 @@ La colección Postman actualizada está en `docs/postman/app-base.postman_collec
 
 Desde `backend`, ejecutar `npm run build` para compilar el backend y verificar los módulos y DTOs nuevos.
 
-Resultado registrado el 2026-11-28: `npm run build` finalizó correctamente. Las rutas requieren una instancia de PostgreSQL disponible para validar sus respuestas funcionales.
+Resultados registrados:
+
+- 2026-11-28: `npm run build` finalizó correctamente.
+- 2026-11-30: 76 suites unitarias y 330 tests pasaron. La cobertura de líneas de todo el backend fue 82.71%. En las fuentes nuevas o modificadas de esta feature, la ejecución focalizada alcanzó 99.14% de líneas y 82.05% de condiciones de rama (94.84% combinado estimado para cobertura de código nuevo).
+
+Las pruebas end to end de estas rutas siguen pendientes; requieren PostgreSQL disponible.
