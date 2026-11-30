@@ -44,6 +44,7 @@ npm run start:dev
 
 - [Swagger](http://localhost:3000/docs)
 - [Health](http://localhost:3000/health)
+- [Metrics](http://localhost:3000/metrics) — métricas HTTP en formato Prometheus; la ruta no se registra a sí misma.
 - `POST /auth/register` para crear una cuenta.
 - `POST /auth/login` para obtener un JWT Bearer.
 - `GET /auth/me` requiere `Authorization: Bearer <token>`.
@@ -89,6 +90,13 @@ Después de ejecutar las migraciones, el backend expone:
 - `GET /users/me/portfolio`: devuelve el saldo exacto, posiciones con costo promedio y valuación
   vigente, rendimiento estimado y las diez operaciones recientes. El usuario se identifica desde
   el JWT y no desde un ID enviado por el cliente.
+
+## Métricas HTTP
+
+`GET /metrics` responde en formato compatible con Prometheus y expone requests totales, errores
+4xx/5xx y duración por método, ruta normalizada y estado. No usa JWT local; en producción, la
+protección de este endpoint queda delegada a la red o al gateway. No se persisten métricas ni se
+agregan servicios Docker.
 
 La venta al superadmin requiere que este tenga créditos disponibles para recomprar; una venta no
 crea créditos cuando el fondo no alcanza. Las migraciones `1790275843000-CreateOrdenesCompra` y
