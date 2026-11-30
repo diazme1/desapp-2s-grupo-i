@@ -8,6 +8,7 @@ import { QuotesModule } from './quotes/quotes.module';
 import { MarketModule } from './market/market.module';
 import { MlPlayersModule } from './ml-players/ml-players.module';
 import { MetricsModule } from './metrics/metrics.module';
+import { MonitoringModule } from './monitoring/monitoring.module';
 
 @Module({})
 export class AppModule {
@@ -27,6 +28,7 @@ export class AppModule {
         MarketModule,
         MlPlayersModule,
         MetricsModule,
+        MonitoringModule,
       ],
     };
   }
