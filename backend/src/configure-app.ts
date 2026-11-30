@@ -13,11 +13,19 @@ export function configureApp(app: INestApplication): void {
     }),
   );
   const config = new DocumentBuilder()
-    .setTitle('API base del TP')
-    .setDescription('API REST de Football Player Market: salud, autenticación, catálogo y pronóstico ML de estadísticas.')
+    .setTitle('Football Player Market API')
+    .setDescription(
+      'API REST de Football Player Market: salud, monitoreo, autenticación, catálogo y pronóstico ML de estadísticas.',
+    )
     .setVersion('1.0.0')
-    .addBearerAuth({ type: 'http', scheme: 'bearer', bearerFormat: 'JWT' }, 'bearerAuth')
-    .addApiKey({ type: 'apiKey', in: 'header', name: 'X-API-Key' }, 'catalogRefreshApiKey')
+    .addBearerAuth(
+      { type: 'http', scheme: 'bearer', bearerFormat: 'JWT' },
+      'bearerAuth',
+    )
+    .addApiKey(
+      { type: 'apiKey', in: 'header', name: 'X-API-Key' },
+      'catalogRefreshApiKey',
+    )
     .build();
   const document = SwaggerModule.createDocument(app, config);
   document.openapi = '3.0.3';
