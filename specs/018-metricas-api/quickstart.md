@@ -41,6 +41,21 @@ curl -sS http://localhost:3000/metrics | rg 'api_http_(requests_total|request_er
 
 La prueba de 5xx controlado se ejecuta en Jest mediante un controller exclusivo del fixture de testing; no se agrega una ruta funcional al backend.
 
+## Dashboard local opcional
+
+Para consultar las métricas en Grafana:
+
+```bash
+docker compose up --build -d postgres api prometheus grafana
+```
+
+- Grafana: <http://localhost:3001>, usuario `admin`, contraseña `admin` por defecto.
+- Prometheus: <http://localhost:9090>.
+- Dashboard provisionado: `API / Football Player Market - API HTTP`.
+
+El password local puede cambiarse con `GRAFANA_ADMIN_PASSWORD`. Prometheus scrapea `api:3000/metrics`
+por la red interna de Compose; no se agregan credenciales al endpoint de métricas.
+
 ## Validación reproducible de SC-005
 
 Con la API ya iniciada y después de una consulta de warm-up:

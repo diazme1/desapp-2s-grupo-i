@@ -59,6 +59,21 @@ describe('MetricsService', () => {
     expect(formatStatus(4)).toBe('004');
   });
 
+  it('usa /unmatched cuando la ruta recibida está vacía', async () => {
+    const service = new MetricsService();
+    service.recordObservation({
+      method: 'get',
+      route: '',
+      status: 200,
+      durationSeconds: 0.01,
+    });
+
+    const output = await service.registry.getSingleMetricAsString(
+      'api_http_requests_total',
+    );
+    expect(output).toContain('route="/unmatched"');
+  });
+
   it('clasifica errores y no registra 2xx/3xx en el contador de errores', async () => {
     const service = new MetricsService();
     service.recordObservation({

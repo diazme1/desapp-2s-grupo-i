@@ -57,15 +57,15 @@
 
 ## Phase 5: User Story 3 — Validar la observabilidad en el entorno local (Priority: P2)
 
-**Goal**: documentar y validar localmente el endpoint sin agregar servicios Docker, dashboards ni persistencia.
+**Goal**: documentar y validar localmente el endpoint con Prometheus y un dashboard Grafana provisionado, sin persistencia dentro de la API.
 
-**Independent Test**: ejecutar el quickstart con Docker Compose, consultar `/health` y `/metrics`, y comprobar que Postman y Swagger describen el endpoint sin duplicar documentación.
+**Independent Test**: ejecutar el quickstart con Docker Compose, consultar `/health` y `/metrics`, verificar el target `up` en Prometheus y abrir el dashboard provisionado en Grafana.
 
 - [X] T018 [US3] Verificar SC-001 revisando el inventario actual de controllers bajo `backend/src/`, comprobando en `backend/src/configure-app.ts` que el middleware global se registra antes del pipeline HTTP y dejando esa evidencia en el cierre de la tarea o PR; mantener únicamente casos e2e representativos y no crear una prueba exhaustiva por endpoint ni una suite separada; depende de T017.
 - [X] T019 [P] [US3] Agregar `GET {{baseUrl}}/metrics` a `docs/postman/football-player-market.postman_collection.json` con checks de `200`, content type Prometheus y las tres familias; depende de T017.
 - [X] T020 [P] [US3] Actualizar únicamente `backend/README.md` con la consulta local de `/metrics`, formato, exclusión de la propia ruta y delegación de la protección productiva a red/gateway; no modificar ni duplicar esta sección en el README raíz; depende de T017.
 - [X] T021 [US3] Verificar en `backend/test/e2e/metrics/metrics.spec.ts` que `GET /docs-json` expone `/metrics` con la respuesta Swagger/OpenAPI documentada, sin modificar tests existentes; depende de T017 y de los decorators agregados en T006.
-- [X] T022 [US3] Verificar SC-007 ejecutando la validación del entorno existente descrita en `specs/018-metricas-api/quickstart.md` usando `docker-compose.yml`, confirmando que la API levanta y que `/health` mantiene su comportamiento; no agregar servicios, puertos ni variables; depende de T018, T019, T020 y T021.
+- [X] T022 [US3] Verificar SC-007 ejecutando la validación descrita en `specs/018-metricas-api/quickstart.md` con `docker-compose.yml`, confirmando API, Prometheus y Grafana, el target `football-player-market-api` en estado `up`, el dashboard provisionado y que `/health` mantiene su comportamiento; depende de T018, T019, T020 y T021.
 
 **Checkpoint**: US3 es verificable con Compose, Postman, Swagger y una única guía local, sin infraestructura de observabilidad adicional.
 
@@ -104,4 +104,4 @@ T009 + T017 ─> T018, T019, T020, T021 ─> T022 ─> T023-T028
 4. Incorporar `T010`–`T017` para US2 y luego `T018`–`T022` para US3.
 5. Ejecutar `T023`–`T028` como condición de cierre.
 
-No se planifican tareas para `backend/test/integration/`, `test:integration`, Grafana, dashboards, alertas, tracing, logs estructurados ni persistencia de métricas.
+No se planifican tareas para `backend/test/integration/`, `test:integration`, alertas, tracing, logs estructurados ni persistencia de métricas dentro de la API. Grafana queda limitado al dashboard local provisionado de métricas HTTP.

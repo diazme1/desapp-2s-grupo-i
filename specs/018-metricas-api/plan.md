@@ -6,7 +6,7 @@
 
 Agregar un `MetricsModule` con registry Prometheus propio, provider de métricas, controller `GET /metrics` y middleware HTTP global registrado desde `configureApp()`. El middleware observará `response.finish`, usará metadata de Express para la ruta, aplicará `/unmatched` cuando no exista una ruta resuelta y excluirá `/metrics` de sus propias series.
 
-No se agregan persistencia, métricas de proceso, dashboards ni servicios nuevos en Docker Compose.
+Se agrega una integración local provisionada con Prometheus y Grafana; no se agregan persistencia dentro de la API, métricas de proceso, alertas ni tracing.
 
 ## Technical Context
 
@@ -19,6 +19,7 @@ No se agregan persistencia, métricas de proceso, dashboards ni servicios nuevos
 | Persistencia | PostgreSQL/TypeORM para la aplicación existente; métricas únicamente en memoria |
 | Dependencia nueva | `@prometheus-io/client@0.16.0`, fijada exactamente |
 | Alcance | Tres familias: requests, errores 4xx/5xx y duración; labels de baja cardinalidad |
+| Observabilidad local | Prometheus `v2.55.1` y Grafana `11.2.0` provisionados por Docker Compose |
 
 La versión `0.16.0` se selecciona por evidencia verificable al momento de este plan: el [package.json oficial](https://github.com/prometheus/client_js/blob/main/package.json) declara esa versión, engines `^22 || ^24 || >=26` y declaraciones TypeScript; el [changelog oficial](https://github.com/prometheus/client_js/blob/main/CHANGELOG.md) identifica `0.16.0` como release del 2026-08-24 y como renombramiento desde `prom-client`. La implementación debe fijar exactamente `0.16.0` en `backend/package.json` y en `backend/package-lock.json`, sin usar una versión flotante.
 
@@ -33,7 +34,7 @@ La versión `0.16.0` se selecciona por evidencia verificable al momento de este 
 | Tests existentes | Solo se agregan suites nuevas; no se modifica ni elimina ningún test existente. No se crea `backend/test/integration/` ni script `test:integration`. |
 | Tests de la feature | La Constitución actual exige tests unitarios y tests e2e con Supertest cuando hay HTTP. El plan cubre service, registry, normalización, ciclo HTTP y los escenarios requeridos. |
 | Definición de terminado | Se mantienen build, unit, e2e, Swagger/OpenAPI, Postman, `backend/README.md` y validación Compose. |
-| Seguridad y alcance | No hay Spring Boot, Actuator, Micrometer, persistencia, dashboards, tracing ni métricas de proceso. |
+| Seguridad y alcance | No hay Spring Boot, Actuator, Micrometer, persistencia dentro de la API, alertas, tracing ni métricas de proceso. El dashboard es local y técnico. |
 
 ## Diseño
 
@@ -97,7 +98,7 @@ La request `/metrics` no incrementa ninguna de las tres familias. No se exponen 
 
 ### Seguridad y Compose
 
-`/metrics` queda sin JWT en el perfil local y devuelve solo agregados técnicos. La protección productiva se delega al gateway o red privada. `docker-compose.yml` no necesita servicios, puertos ni variables nuevas; la validación usa la API existente en `localhost:3000`.
+`/metrics` queda sin JWT en el perfil local y devuelve solo agregados técnicos. La protección productiva se delega al gateway o red privada. `docker-compose.yml` agrega Prometheus en `localhost:9090` y Grafana en `localhost:3001`; ambos son servicios de observabilidad local.
 
 ## Estrategia de tests
 
@@ -144,6 +145,7 @@ Mantener el criterio fuera de Jest: warm-up, 100 consultas secuenciales contra u
 | Swagger/OpenAPI | Decorators del controller para documentar `GET /metrics` como `text/plain`; verificar `/docs-json` desde la nueva suite de métricas, sin modificar el test existente. |
 | Postman | Agregar `GET {{baseUrl}}/metrics` a `docs/postman/football-player-market.postman_collection.json` con checks de 200, content type y familias. |
 | README | Agregar solo la consulta local, el formato, la exclusión de `/metrics` y la delegación de protección productiva a red/gateway en `backend/README.md`; no modificar el README raíz. |
+| Prometheus/Grafana | Agregar configuración de scraping, datasource provisionado y dashboard HTTP bajo `monitoring/`; documentar el acceso local en `backend/README.md` y `quickstart.md`. |
 | Compose | Sin cambios funcionales ni servicios nuevos. |
 
 ## Riesgos y mitigaciones
@@ -159,7 +161,7 @@ Mantener el criterio fuera de Jest: warm-up, 100 consultas secuenciales contra u
 
 ## Quickstart
 
-Usar únicamente [quickstart.md](./quickstart.md) como guía operativa; no duplicar allí el contrato ni el diseño. Debe cubrir `npm run build`, `npm run test:unit`, `npm run test:e2e` con PostgreSQL de Compose, `curl /metrics` y el smoke de SC-005.
+Usar únicamente [quickstart.md](./quickstart.md) como guía operativa; no duplicar allí el contrato ni el diseño. Debe cubrir `npm run build`, `npm run test:unit`, `npm run test:e2e` con PostgreSQL de Compose, `curl /metrics`, el smoke de SC-005 y el acceso al dashboard local.
 
 ## Project Structure
 
@@ -179,6 +181,14 @@ backend/test/unit/metrics/
 backend/test/e2e/metrics/
 ├── metrics.spec.ts
 └── metrics-error.fixture.ts
+
+monitoring/
+├── prometheus/prometheus.yml
+└── grafana/
+    ├── dashboards/api-http.json
+    └── provisioning/
+        ├── dashboards/default.yml
+        └── datasources/prometheus.yml
 
 specs/018-metricas-api/
 ├── plan.md

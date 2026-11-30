@@ -6,7 +6,7 @@
 
 **Status**: Draft
 
-**Input**: Incorporar observabilidad técnica básica y exponer `GET /metrics` en formato compatible con Prometheus, sin cambiar el comportamiento funcional de la API.
+**Input**: Incorporar observabilidad técnica básica, exponer `GET /metrics` en formato compatible con Prometheus y habilitar una integración local con Prometheus y Grafana, sin cambiar el comportamiento funcional de la API.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -41,16 +41,17 @@ Como integrante del equipo, quiero distinguir requests exitosas, errores 4xx y e
 
 ### User Story 3 - Validar la observabilidad en el entorno local (Priority: P2)
 
-Como desarrollador, quiero verificar las métricas con las convenciones de testing y el Docker Compose existente, para comprobar la feature sin agregar una plataforma de dashboards.
+Como desarrollador, quiero verificar las métricas con las convenciones de testing y un dashboard local provisionado, para comprobar la observabilidad desde Grafana.
 
 **Why this priority**: La validación local reduce el riesgo de integrar instrumentación que rompa el arranque o los endpoints existentes.
 
-**Independent Test**: Ejecutar las pruebas del backend y una consulta documentada contra la API levantada con Docker Compose; no se necesita Grafana ni una base de datos de métricas para validar el contrato.
+**Independent Test**: Ejecutar las pruebas del backend y levantar API, Prometheus y Grafana con Docker Compose; verificar el scraping y el dashboard provisionado.
 
 **Acceptance Scenarios**:
 
 1. **Given** el entorno local documentado, **When** se levanta la API con la configuración existente y se consulta `/metrics`, **Then** el endpoint queda disponible sin modificar los pasos de uso de `/health` ni de los endpoints actuales.
 2. **Given** el conjunto de tests del backend, **When** se ejecutan las pruebas nuevas y existentes, **Then** se mantienen las convenciones actuales de Jest, Supertest y tests e2e sin modificar ni eliminar tests existentes.
+3. **Given** el Compose de observabilidad iniciado, **When** se abre Grafana, **Then** el datasource Prometheus y el dashboard de métricas HTTP están disponibles sin configuración manual.
 
 ### Edge Cases
 
@@ -79,7 +80,7 @@ Como desarrollador, quiero verificar las métricas con las convenciones de testi
 - **FR-010**: `/metrics` MUST ser un endpoint operativo sin autenticación de usuario final en el perfil local, y su respuesta MUST contener únicamente métricas agregadas y datos técnicos no sensibles. La exposición fuera de una red de confianza MUST quedar restringida por la infraestructura de despliegue; no se incorporará un flujo de usuario, JWT ni información de identidad para el scraping.
 - **FR-011**: La instrumentación MUST no incluir en nombres, labels, valores o mensajes expuestos URLs completas, query params, IDs de usuarios, tokens, cuerpos de requests, mensajes de error, headers sensibles, IPs ni datos de negocio.
 - **FR-012**: La incorporación MUST preservar el comportamiento funcional, los códigos, cuerpos y requisitos de autenticación de los endpoints existentes, salvo el nuevo endpoint `/metrics`.
-- **FR-013**: La feature MUST poder validarse con la API del Docker Compose existente mediante una consulta HTTP documentada, sin agregar Grafana, dashboards ni una base de datos de métricas. Un archivo de configuración de scraping de Prometheus solo se agregará si resulta necesario para la validación mínima y no agregará un servicio obligatorio.
+- **FR-013**: La feature MUST poder validarse con Docker Compose mediante una consulta HTTP documentada y una integración local de Prometheus/Grafana. Prometheus MUST scrapear `api:3000/metrics` y Grafana MUST recibir un datasource y un dashboard provisionados; no se agrega persistencia dentro de la API.
 - **FR-014**: Las pruebas MUST verificar el contrato de `/metrics`, la presencia de las tres familias, el incremento de contadores y la observación de duración después de requests exitosas, 4xx y 5xx.
 - **FR-015**: Las pruebas MUST verificar la normalización de rutas, la ausencia de labels de alta cardinalidad y la captura de errores producidos por excepciones, manteniendo las convenciones actuales del backend y sin modificar ni eliminar tests existentes.
 
@@ -97,14 +98,14 @@ Como desarrollador, quiero verificar las métricas con las convenciones de testi
 - **SC-002**: Después de ejecutar al menos una request 2xx, una 4xx y una 5xx, los contadores reflejan cada clase de resultado sin mezclar 4xx con 5xx.
 - **SC-003**: El 100% de las requests verificadas en pruebas deja al menos una observación en el histograma de duración y puede distinguirse por ruta, método y estado.
 - **SC-004**: En una prueba con al menos 20 valores variables entre UUIDs o IDs, query params, tokens y mensajes de error, ninguna de esas cadenas aparece en nombres, labels ni valores de las métricas HTTP.
-- **SC-005**: `GET /metrics` responde correctamente en el entorno local documentado en menos de 1 segundo en al menos 95 de 100 consultas consecutivas, sin requerir Grafana ni cambios manuales en el código.
+- **SC-005**: `GET /metrics` responde correctamente en el entorno local documentado en menos de 1 segundo en al menos 95 de 100 consultas consecutivas, sin cambios manuales en el código.
 - **SC-006**: El 100% de los tests existentes del backend que cubren endpoints funcionales conserva sus resultados luego de incorporar la instrumentación.
 - **SC-007**: Un integrante del equipo puede verificar el endpoint y las métricas requeridas siguiendo una única instrucción documentada de ejecución local o Docker Compose.
 
 ## Assumptions
 
 - Las métricas son estado en memoria del proceso y se reinician al reiniciar la API; no se agrega persistencia histórica.
-- Prometheus o un scraper compatible es el consumidor previsto del endpoint, pero no forma parte obligatoria de esta entrega.
+- Prometheus es el scraper local previsto y Grafana consume sus series mediante un datasource provisionado.
 - El filtro HTTP global existente continúa siendo la fuente del estado y cuerpo de las respuestas de excepción; la instrumentación debe observar ese resultado sin reemplazarlo.
 - El stack existente del backend se conserva: NestJS, TypeScript y Node.js. La implementación podrá usar `prom-client` o una alternativa compatible, pero no Spring Boot, Actuator ni Micrometer.
 - La referencia conceptual es [Monitor a Spring Boot App Using Prometheus](https://www.baeldung.com/spring-boot-prometheus); se adopta únicamente el contrato de exposición y scraping, no sus componentes de Java.
@@ -113,7 +114,7 @@ Como desarrollador, quiero verificar las métricas con las convenciones de testi
 ## Dependencias y límites de alcance
 
 - Debe respetarse el bootstrap actual (`main.ts`, `configure-app.ts`), el módulo raíz, el filtro HTTP global, el endpoint `/health`, la validación de configuración y las convenciones de tests del backend.
-- La configuración de Docker Compose solo debe permitir validar el scraping local; no se incorporarán Grafana, dashboards, alertas, tracing, logs estructurados ni métricas de negocio.
+- La configuración de Docker Compose debe permitir validar el scraping y el dashboard local; no se incorporarán alertas, tracing, logs estructurados ni métricas de negocio.
 - Quedan fuera de alcance la persistencia de métricas, agregaciones por usuario o jugador, métricas de base de datos, métricas de proveedores externos y cambios funcionales en controllers existentes.
 - La política de acceso de producción se delega a la red o gateway de despliegue; esta feature no crea un sistema general de autorización para `/metrics`.
 
@@ -124,6 +125,6 @@ Como desarrollador, quiero verificar las métricas con las convenciones de testi
 | Código | Agregar el componente o módulo de métricas, integrarlo al bootstrap y coordinarlo con el cierre de la respuesta y el filtro HTTP existente. |
 | Configuración | Evaluar solo los valores mínimos necesarios para el endpoint y documentar cualquier variable nueva; no alterar las variables de negocio actuales. |
 | Tests | Agregar tests unitarios para normalización/clasificación y tests e2e con Supertest para `/metrics`, requests exitosas, 4xx, 5xx, excepciones y ausencia de labels sensibles. |
-| Docker Compose | Verificar que la API siga arrancando y que el endpoint sea consultable desde el entorno local; no agregar servicios de visualización. |
+| Docker Compose | Agregar Prometheus y Grafana con configuración provisionada, sin modificar los servicios funcionales existentes. |
 | Documentación | Actualizar únicamente `backend/README.md` con la consulta de `/metrics`, su política de seguridad y las limitaciones de la exposición; no modificar ni duplicar esta documentación en el README raíz. |
 | Postman/OpenAPI | Actualizar `docs/postman/football-player-market.postman_collection.json` y Swagger/OpenAPI para documentar `GET /metrics` sin exponer secretos ni convertir la métrica en una API de negocio. |

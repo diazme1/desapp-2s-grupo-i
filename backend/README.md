@@ -95,8 +95,23 @@ Después de ejecutar las migraciones, el backend expone:
 
 `GET /metrics` responde en formato compatible con Prometheus y expone requests totales, errores
 4xx/5xx y duración por método, ruta normalizada y estado. No usa JWT local; en producción, la
-protección de este endpoint queda delegada a la red o al gateway. No se persisten métricas ni se
-agregan servicios Docker.
+protección de este endpoint queda delegada a la red o al gateway. Las métricas no se persisten
+dentro de la API; Prometheus conserva las series scrapeadas.
+
+## Dashboard local
+
+Para levantar Prometheus y Grafana junto con la API:
+
+```bash
+docker compose up --build -d postgres api prometheus grafana
+```
+
+- Grafana: <http://localhost:3001> (`admin`/`admin` por defecto; usar `GRAFANA_ADMIN_PASSWORD` para cambiarlo).
+- Prometheus: <http://localhost:9090>.
+- Dashboard: carpeta `API`, dashboard `Football Player Market - API HTTP`.
+
+Prometheus consulta `api:3000/metrics` cada 15 segundos y Grafana recibe el datasource y el
+dashboard automáticamente. Las credenciales por defecto son solo para desarrollo local.
 
 La venta al superadmin requiere que este tenga créditos disponibles para recomprar; una venta no
 crea créditos cuando el fondo no alcanza. Las migraciones `1790275843000-CreateOrdenesCompra` y

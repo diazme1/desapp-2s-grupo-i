@@ -71,6 +71,20 @@ describe('MetricsMiddleware', () => {
     expect(service.recordObservation).toHaveBeenCalledTimes(1);
   });
 
+  it('ignora eventos finish y close duplicados aunque los listeners no se eliminen', () => {
+    const service = { recordObservation: jest.fn() } as unknown as MetricsService;
+    const response = responseOf(200);
+    jest.spyOn(response, 'removeListener').mockImplementation(() => response);
+    const middleware = new MetricsMiddleware(service);
+
+    middleware.use(requestOf(), response, jest.fn() as NextFunction);
+    response.emit('finish');
+    response.emit('finish');
+    response.emit('close');
+
+    expect(service.recordObservation).toHaveBeenCalledTimes(1);
+  });
+
   it('absorbe errores internos y no modifica la respuesta original', () => {
     const service = {
       recordObservation: jest.fn(() => {
