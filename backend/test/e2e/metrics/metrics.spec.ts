@@ -3,7 +3,6 @@ import { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import { createE2eApp, E2eApp } from '../helpers/e2e-app';
 import { configureApp } from '../../../src/configure-app';
-import { HealthModule } from '../../../src/health/health.module';
 import { MetricsModule } from '../../../src/metrics/metrics.module';
 import { MetricsErrorFixtureController } from './metrics-error.fixture';
 
@@ -14,7 +13,7 @@ describe('GET /metrics', () => {
   beforeAll(async () => {
     e2e = await createE2eApp();
     const fixtureModule = await Test.createTestingModule({
-      imports: [MetricsModule, HealthModule],
+      imports: [MetricsModule],
       controllers: [MetricsErrorFixtureController],
     }).compile();
     fixtureApp = fixtureModule.createNestApplication({ logger: false });
