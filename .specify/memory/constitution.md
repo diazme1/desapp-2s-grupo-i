@@ -1,13 +1,16 @@
 <!--
 Sync Impact Report
-- Versión: 2.0.0 -> 2.1.0 (MINOR: se agregan reglas de dominio base y contexto de producto).
-- Principios modificados: ninguno.
-- Sección agregada: invariantes de dominio del mercado de jugadores.
-- Sección de alcance actualizada: referencia a docs/product.md.
-- Secciones eliminadas: ninguna.
-- Artefactos dependientes: las próximas especificaciones, planes y tareas MUST consultar
-  docs/product.md y respetar sus invariantes.
-- Aprobación explícita de la usuaria: 2026-09-09.
+- Versión: 2.1.0 -> 3.0.0 (MAJOR: se modifica una regla obligatoria de testing).
+- Principio modificado: V, reemplazando las obligaciones específicas de tests de integración
+  y Testcontainers por tests unitarios y tests end-to-end con Supertest.
+- Definición de terminado modificada: VI ahora exige tests unitarios correspondientes y
+  tests e2e con Supertest cuando existe comportamiento HTTP.
+- Requisito eliminado: no existe una suite obligatoria separada de tests de integración,
+  ni se requieren `backend/test/integration/` o `test:integration`.
+- Criterio adoptado: los tests HTTP end-to-end con Supertest permanecen en
+  `backend/test/e2e/` y cubren casos felices, errores y casos borde relevantes.
+- Resto de principios: sin cambios.
+- Aprobación explícita de la usuaria: 2026-11-29.
 -->
 
 # Constitución de desapp-2s-grupo-i
@@ -72,15 +75,14 @@ del modelo al Service.
 
 ### V. Tests y protección de tests existentes
 
-- Los tests unitarios del dominio MUST ejecutarse sin NestJS y sin base de datos.
-- Los tests de integración de Services y Repositories que involucren persistencia MUST
-  ejecutarse contra PostgreSQL real levantado con Testcontainers. Las funcionalidades
-  sin persistencia MUST tener tests de integración de los componentes involucrados,
-  sin requerir una base de datos.
-- Los tests end to end MUST utilizar Supertest y estar únicamente en su propio paquete.
-  MUST NOT incluirse dentro de un test de Service. Su organización detallada y alcance
-  se definirán más adelante.
-- Los tests MUST cubrir casos felices y casos borde.
+- No existe una suite obligatoria separada de tests de integración. No se requiere crear
+  `backend/test/integration/` ni un script `test:integration`.
+- Los tests unitarios MUST cubrir lógica pura, Services y componentes aislables; los
+  componentes que no requieren infraestructura MUST poder probarse sin base de datos.
+- Todo requerimiento que exponga o modifique comportamiento HTTP MUST contar con tests
+  end-to-end usando Supertest.
+- Los tests end-to-end MUST permanecer dentro de `backend/test/e2e/` y cubrir casos felices,
+  errores y casos borde relevantes. MUST NOT incluirse dentro de un test de Service.
 - En ninguna fase del flujo se MUST modificar ni borrar un test existente sin pedir
   permiso a la usuaria y recibir un «sí» explícito para ese cambio. Una solicitud general
   de implementación o refactoring MUST NOT interpretarse como ese consentimiento.
@@ -91,11 +93,13 @@ Esta protección preserva las expectativas existentes durante todo el flujo SDD.
 
 Un requerimiento MUST considerarse terminado únicamente cuando:
 
-- Tiene tests unitarios y de integración, con casos felices y borde, y todos pasan.
+- Tiene los tests unitarios correspondientes, con casos felices y borde relevantes, y todos pasan.
+- Si expone o modifica comportamiento HTTP, tiene tests end-to-end con Supertest dentro de
+  `backend/test/e2e/`, cubriendo casos felices, errores y casos borde relevantes.
 - La aplicación compila y levanta con la configuración local.
-- La colección de Postman del proyecto está actualizada con los endpoints nuevos.
-- Swagger/OpenAPI está actualizado si el requerimiento agrega o modifica endpoints,
-  conforme a la documentación obligatoria del enunciado.
+- La colección de Postman del proyecto está actualizada cuando hay endpoints nuevos.
+- Swagger/OpenAPI está actualizado cuando corresponde, especialmente si el requerimiento
+  agrega o modifica endpoints.
 
 La evidencia de estas verificaciones MUST acompañar el cierre del requerimiento.
 
@@ -144,10 +148,6 @@ continuación.
 7. Las cotizaciones MUST ser reproducibles a partir de sus entradas almacenadas, la
    configuración y la versión de estrategia.
 
-El paquete end to end con Supertest queda pendiente de definición detallada en un plan
-posterior. Esta decisión pendiente MUST NOT relajar la separación respecto de los tests
-de Service ni la protección de tests existentes.
-
 ## Flujo de desarrollo y revisión
 
 El proyecto MUST utilizar el flujo SDD de Spec Kit: especificación, plan, tareas e
@@ -177,4 +177,4 @@ incompatible; MINOR para agregar principios o ampliar obligaciones; PATCH para
 aclaraciones que no cambien su significado. Cada revisión de un requerimiento MUST
 comprobar el cumplimiento de los principios y la definición de terminado.
 
-**Version**: 2.1.0 | **Ratified**: 2026-09-06 | **Last Amended**: 2026-09-09
+**Version**: 3.0.0 | **Ratified**: 2026-09-06 | **Last Amended**: 2026-11-29

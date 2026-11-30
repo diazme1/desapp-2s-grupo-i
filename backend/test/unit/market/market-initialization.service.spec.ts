@@ -112,6 +112,39 @@ describe('MarketInitializationService', () => {
     expect(writer.escribir).not.toHaveBeenCalled();
   });
 
+  it('ignora tenencias en cero de usuarios que ya vendieron todos sus tokens', async () => {
+    const tokens = Array.from({ length: 100 }, (_, index) =>
+      TokenJugador.emitir({
+        jugadorId: PLAYER_ID,
+        usuarioOwnerId: SUPERADMIN.id,
+        numeroEmision: index + 1,
+        loteEmisionId: 'batch-id',
+      }),
+    );
+    const { service, transaction, writer } = makeService({
+      tokens,
+      tenencias: [
+        TenenciaJugador.crear({
+          usuarioId: SUPERADMIN.id,
+          jugadorId: PLAYER_ID,
+          cantidadTokens: 100,
+        }),
+        TenenciaJugador.crear({
+          usuarioId: 'previous-owner-id',
+          jugadorId: PLAYER_ID,
+          cantidadTokens: 0,
+        }),
+      ],
+      apertura: true,
+    });
+
+    await expect(service.inicializar()).resolves.toBeUndefined();
+
+    expect(transaction.insertarTokens).not.toHaveBeenCalled();
+    expect(transaction.insertarTenencia).not.toHaveBeenCalled();
+    expect(writer.escribir).not.toHaveBeenCalled();
+  });
+
   it('rechaza una emisión parcial sin intentar completarla', async () => {
     const tokens = [TokenJugador.emitir({ jugadorId: PLAYER_ID, usuarioOwnerId: SUPERADMIN.id, numeroEmision: 1, loteEmisionId: 'batch-id' })];
     const { service, transaction, writer } = makeService({ tokens });

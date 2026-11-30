@@ -113,6 +113,35 @@
               }
             }
           ]
+        },
+        {
+          "name": "Consultar métricas",
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [],
+            "url": "{{baseUrl}}/metrics",
+            "description": "Expone las métricas HTTP en formato compatible con Prometheus. La protección productiva se delega a la red o gateway."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Responde HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Devuelve formato Prometheus', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('text/plain'));",
+                  "pm.test('Incluye las tres familias HTTP', () => {",
+                  "  pm.expect(pm.response.text()).to.include('# TYPE api_http_requests_total counter');",
+                  "  pm.expect(pm.response.text()).to.include('# TYPE api_http_request_errors_total counter');",
+                  "  pm.expect(pm.response.text()).to.include('# TYPE api_http_request_duration_seconds histogram');",
+                  "});"
+                ]
+              }
+            }
+          ]
         }
       ]
     },

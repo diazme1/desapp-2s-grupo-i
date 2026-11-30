@@ -153,7 +153,11 @@ function validarTenencias(
   const esperadas = new Map<string, number>();
   for (const token of tokens)
     esperadas.set(token.usuarioOwnerId, (esperadas.get(token.usuarioOwnerId) ?? 0) + 1);
-  const reales = new Map(tenencias.map((tenencia) => [tenencia.usuarioId, tenencia.cantidadTokens]));
+  const reales = new Map(
+    tenencias
+      .filter((tenencia) => tenencia.cantidadTokens > 0)
+      .map((tenencia) => [tenencia.usuarioId, tenencia.cantidadTokens]),
+  );
   if (reales.size !== esperadas.size)
     throw new Error(`Las tenencias del jugador ${jugadorId} son inconsistentes.`);
   for (const [usuarioId, cantidad] of esperadas)

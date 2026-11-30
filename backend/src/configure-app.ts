@@ -1,8 +1,15 @@
 import { ValidationPipe, type INestApplication } from '@nestjs/common';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { HttpExceptionFilter } from './common/filters/http-exception.filter';
+import { MetricsMiddleware } from './metrics/metrics.middleware';
 
 export function configureApp(app: INestApplication): void {
+  try {
+    const metricsMiddleware = app.get(MetricsMiddleware);
+    app.use(metricsMiddleware.use.bind(metricsMiddleware));
+  } catch {
+    // Los módulos mínimos de algunos tests no importan MetricsModule.
+  }
   app.useGlobalFilters(new HttpExceptionFilter());
   app.useGlobalPipes(
     new ValidationPipe({
