@@ -181,21 +181,21 @@ export class RankingCotizacionesService {
     key: string,
   ): Promise<RankingCotizaciones> {
     const ranking = await this.consultarRepository(estrategia, strategyLabel);
-    if (ttl <= 0 || this.generationState === 'unknown') return ranking;
-
-    try {
-      await this.cache.set(key, snapshotRanking(ranking), ttl);
-      this.knownKeys.add(key);
-    } catch {
-      this.metrics.recordRankingCacheObservation('error', {
-        strategy: strategyLabel,
-        reason: 'cache_error',
-        operation: 'set',
-      });
-      this.metrics.recordRankingCacheObservation('fallback', {
-        strategy: strategyLabel,
-        reason: 'cache_error',
-      });
+    if (ttl > 0 && this.generationState !== 'unknown') {
+      try {
+        await this.cache.set(key, snapshotRanking(ranking), ttl);
+        this.knownKeys.add(key);
+      } catch {
+        this.metrics.recordRankingCacheObservation('error', {
+          strategy: strategyLabel,
+          reason: 'cache_error',
+          operation: 'set',
+        });
+        this.metrics.recordRankingCacheObservation('fallback', {
+          strategy: strategyLabel,
+          reason: 'cache_error',
+        });
+      }
     }
     return ranking;
   }
