@@ -1,4 +1,9 @@
-import { Inject, Injectable, UnprocessableEntityException } from '@nestjs/common';
+import {
+  Inject,
+  Injectable,
+  Optional,
+  UnprocessableEntityException,
+} from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
 import {
   EstrategiaCotizacion,
@@ -9,6 +14,7 @@ import {
   QUOTE_RECALCULATION_REPOSITORY,
   type QuoteRecalculationRepository,
 } from './quote-recalculation.repository';
+import { RankingCotizacionesService } from './ranking-cotizaciones.service';
 
 export interface ResultadoRecalculoCotizaciones {
   idRecalculo: string;
@@ -40,6 +46,7 @@ export class RecalcularCotizacionesService {
   constructor(
     @Inject(QUOTE_RECALCULATION_REPOSITORY)
     private readonly recalculos: QuoteRecalculationRepository,
+    @Optional() private readonly ranking?: RankingCotizacionesService,
   ) {}
 
   async listarConfiguraciones(): Promise<ConfiguracionEstrategiaCotizacion[]> {
@@ -136,6 +143,15 @@ export class RecalcularCotizacionesService {
           cantidadJugadores - seleccionada.jugadoresCotizados,
         ),
       };
+    }).then(async (resultado) => {
+      try {
+        await this.ranking?.invalidar('recalculo');
+      } catch {
+        console.warn(
+          'No se pudo invalidar el cache del ranking después del recálculo confirmado.',
+        );
+      }
+      return resultado;
     });
   }
 }

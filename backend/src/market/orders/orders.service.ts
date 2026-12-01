@@ -5,6 +5,7 @@ import {
   Inject,
   Injectable,
   NotFoundException,
+  Optional,
   UnprocessableEntityException,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
@@ -14,6 +15,7 @@ import { OrdenMercadoDomainError } from './domain/orden-mercado-reglas';
 import { Creditos } from '../domain/creditos';
 import { ORDERS_REPOSITORY, type OrdersRepository } from './orders.repository';
 import type { BuyOrderDto } from './dto/buy-order.dto';
+import { RankingCotizacionesService } from '../../quotes/ranking-cotizaciones.service';
 
 const MAX_RETRIES = 3;
 
@@ -22,6 +24,7 @@ export class OrdersService {
   constructor(
     @Inject(ORDERS_REPOSITORY) private readonly orders: OrdersRepository,
     private readonly config: ConfigService,
+    @Optional() private readonly ranking?: RankingCotizacionesService,
   ) {}
 
   async comprar(
@@ -51,6 +54,15 @@ export class OrdersService {
             return resultado;
           },
         );
+        if (resultado.tipo === 'confirmada') {
+          try {
+            await this.ranking?.invalidar('compra');
+          } catch {
+            console.warn(
+              'No se pudo invalidar el cache del ranking después de la compra confirmada.',
+            );
+          }
+        }
         return this.respuesta(resultado);
       } catch (error) {
         if (esReintentable(error)) {
@@ -90,6 +102,15 @@ export class OrdersService {
             return resultado;
           },
         );
+        if (resultado.tipo === 'confirmada') {
+          try {
+            await this.ranking?.invalidar('venta');
+          } catch {
+            console.warn(
+              'No se pudo invalidar el cache del ranking después de la venta confirmada.',
+            );
+          }
+        }
         return this.respuesta(resultado);
       } catch (error) {
         if (esReintentable(error)) {
