@@ -15,6 +15,7 @@ export function validateEnvironment(config: Record<string, unknown>): {
   FOOTBALL_DATA_COMPETITIONS?: string;
   FOOTBALL_DATA_MAX_TEAMS?: number;
   FOOTBALL_DATA_REQUEST_DELAY_MS?: number;
+  RANKING_CACHE_TTL_MS: number;
 } {
   const databaseUrl = config.DATABASE_URL;
   if (typeof databaseUrl !== 'string' || databaseUrl.trim() === '') {
@@ -92,6 +93,8 @@ export function validateEnvironment(config: Record<string, unknown>): {
     'MARKET_TOKENIZATION_REQUIRE_STATS',
   );
 
+  const rankingCacheTtlMs = parseRankingCacheTtl(config.RANKING_CACHE_TTL_MS);
+
   const catalogRefreshApiKey = config.CATALOG_REFRESH_API_KEY;
   const catalogRefreshApiKeyIssue =
     getCatalogRefreshApiKeyConfigurationIssue(catalogRefreshApiKey);
@@ -146,6 +149,7 @@ export function validateEnvironment(config: Record<string, unknown>): {
       SUPERADMIN_PASSWORD: superadminPassword,
     }),
     MARKET_TOKENIZATION_REQUIRE_STATS: requirePlayerStats,
+    RANKING_CACHE_TTL_MS: rankingCacheTtlMs,
     JWT_EXPIRES_IN: typeof jwtExpiresIn === 'string' ? jwtExpiresIn : '15m',
     JWT_ALGORITHM: typeof algorithm === 'string' ? algorithm : 'HS256',
     ...(typeof config.FOOTBALL_DATA_API_URL === 'string' && {
@@ -162,6 +166,25 @@ export function validateEnvironment(config: Record<string, unknown>): {
       FOOTBALL_DATA_REQUEST_DELAY_MS: requestDelayMs,
     }),
   };
+}
+
+function parseRankingCacheTtl(value: unknown): number {
+  if (value === undefined || (typeof value === 'string' && value.trim() === '')) {
+    console.warn(
+      'RANKING_CACHE_TTL_MS ausente o vacío; se usará el valor predeterminado de 30000 ms.',
+    );
+    return 30_000;
+  }
+
+  const normalized = String(value).trim();
+  if (!/^-?\d+$/.test(normalized) || !Number.isSafeInteger(Number(normalized))) {
+    console.warn(
+      'RANKING_CACHE_TTL_MS no es numérico; se usará el valor predeterminado de 30000 ms.',
+    );
+    return 30_000;
+  }
+
+  return Number(normalized);
 }
 
 function parseBooleanConfig(

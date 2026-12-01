@@ -49,6 +49,13 @@ npm run start:dev
 - `POST /auth/login` para obtener un JWT Bearer.
 - `GET /auth/me` requiere `Authorization: Bearer <token>`.
 
+El ranking utiliza una cache temporal en memoria local del proceso. `RANKING_CACHE_TTL_MS`
+configura el TTL en milisegundos y por defecto vale `30000`; ausente, vacío o no numérico usa ese
+valor y emite `console.warn`. Cero o un valor negativo deshabilita la cache sin warning de
+configuración inválida. La cache se invalida después de recálculos, compras, ventas y cambios de
+estrategia confirmados. Un miss, vencimiento o error del store consulta PostgreSQL y conserva el
+contrato actual de `GET /players/ranking`; no requiere Redis ni otro servicio externo.
+
 Después de aplicar las migraciones, el primer inicio crea el superadmin compartido con correo
 `admin@gmail.com` y contraseña `admin`, tomando los valores de `.env.example`; los siguientes
 inicios no modifican la cuenta. El registro público siempre crea cuentas con rol `usuario` y no
@@ -95,8 +102,10 @@ Después de ejecutar las migraciones, el backend expone:
 
 `GET /metrics` responde en formato compatible con Prometheus y expone requests totales, errores
 4xx/5xx y duración por método, ruta normalizada y estado. No usa JWT local; en producción, la
-protección de este endpoint queda delegada a la red o al gateway. Las métricas no se persisten
-dentro de la API; Prometheus conserva las series scrapeadas.
+protección de este endpoint queda delegada a la red o al gateway. Para el ranking, las solicitudes
+se filtran con `api_http_requests_total{route="/players/ranking"}` y se agregan eventos de cache
+(`hit`, `miss`, `expired`, `invalid`, `invalidation`, `error`, `fallback`) y lecturas al repository.
+Las métricas no se persisten dentro de la API; Prometheus conserva las series scrapeadas.
 
 ## Dashboard local
 
