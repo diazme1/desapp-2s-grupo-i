@@ -126,6 +126,7 @@ describe('WhoScoredAdapter: respuestas inválidas y errores', () => {
 
 describe('WhoScoredAdapter: transporte Playwright', () => {
   const environmentKeys = [
+    'WHOSCORED_BROWSER_EXECUTABLE_PATH',
     'WHOSCORED_BROWSER_HEADLESS',
     'WHOSCORED_BROWSER_TIMEOUT_MS',
     'WHOSCORED_NUMBER_OF_PLAYERS',
@@ -236,6 +237,7 @@ describe('WhoScoredAdapter: transporte Playwright', () => {
   });
 
   it('usa valores por defecto cuando la configuración de entorno es inválida', async () => {
+    delete process.env.WHOSCORED_BROWSER_EXECUTABLE_PATH;
     process.env.WHOSCORED_BROWSER_HEADLESS = 'invalid';
     process.env.WHOSCORED_BROWSER_TIMEOUT_MS = '0';
     process.env.WHOSCORED_NUMBER_OF_PLAYERS = '-1';

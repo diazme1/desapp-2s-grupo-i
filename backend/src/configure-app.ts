@@ -1,16 +1,34 @@
 import { ValidationPipe, type INestApplication } from '@nestjs/common';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
+import type { NextFunction, Request, Response } from 'express';
+import { HttpAuditInterceptor } from './common/audit/http-audit.interceptor';
+import { startHttpAuditRequest } from './common/audit/http-audit.event';
 import { HttpExceptionFilter } from './common/filters/http-exception.filter';
 import { MetricsMiddleware } from './metrics/metrics.middleware';
 
-export function configureApp(app: INestApplication): void {
+export interface ConfigureAppOptions {
+  enableHttpAudit?: boolean;
+}
+
+export function configureApp(
+  app: INestApplication,
+  options: ConfigureAppOptions = {},
+): void {
+  const enableHttpAudit = options.enableHttpAudit !== false;
   try {
     const metricsMiddleware = app.get(MetricsMiddleware);
     app.use(metricsMiddleware.use.bind(metricsMiddleware));
   } catch {
     // Los módulos mínimos de algunos tests no importan MetricsModule.
   }
-  app.useGlobalFilters(new HttpExceptionFilter());
+  app.useGlobalFilters(new HttpExceptionFilter(enableHttpAudit));
+  if (enableHttpAudit) {
+    app.use((request: Request, _response: Response, next: NextFunction) => {
+      startHttpAuditRequest(request);
+      next();
+    });
+    app.useGlobalInterceptors(new HttpAuditInterceptor());
+  }
   app.useGlobalPipes(
     new ValidationPipe({
       whitelist: true,
