@@ -62,11 +62,18 @@ export function validateEnvironment(config: Record<string, unknown>): {
       'SUPERADMIN_EMAIL y SUPERADMIN_PASSWORD deben configurarse juntos.',
     );
   }
-  if (
-    superadminEmail !== undefined &&
-    !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(superadminEmail)
-  ) {
-    throw new Error('SUPERADMIN_EMAIL debe ser un correo válido.');
+  if (superadminEmail !== undefined) {
+    const atIndex = superadminEmail.indexOf('@');
+    const domainDotIndex = superadminEmail.indexOf('.', atIndex + 1);
+    if (
+      atIndex <= 0 ||
+      atIndex !== superadminEmail.lastIndexOf('@') ||
+      /\s/.test(superadminEmail) ||
+      domainDotIndex <= atIndex + 1 ||
+      domainDotIndex === superadminEmail.length - 1
+    ) {
+      throw new Error('SUPERADMIN_EMAIL debe ser un correo válido.');
+    }
   }
   const isSharedSuperadminCredential =
     superadminEmail?.toLowerCase() === 'admin@gmail.com' &&
