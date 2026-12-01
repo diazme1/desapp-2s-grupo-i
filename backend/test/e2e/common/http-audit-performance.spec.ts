@@ -1,15 +1,20 @@
 import type { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import request from 'supertest';
+import { DATABASE_DATA_SOURCE } from '../../../src/database/database.module';
 import { HealthModule } from '../../../src/health/health.module';
 import { configureApp } from '../../../src/configure-app';
 
 async function createBenchmarkApp(
   enableHttpAudit: boolean,
 ): Promise<INestApplication> {
-  const module = await Test.createTestingModule({
+  const testingModule = Test.createTestingModule({
     imports: [HealthModule],
-  }).compile();
+  }).overrideProvider(DATABASE_DATA_SOURCE).useValue({
+    isInitialized: false,
+    query: jest.fn(),
+  });
+  const module = await testingModule.compile();
   const app = module.createNestApplication();
   configureApp(app, { enableHttpAudit });
   await app.init();
