@@ -12,7 +12,11 @@ const VALID_KEY = /^[A-Za-z0-9._~-]+$/;
 export class IdempotencyKeyPipe implements PipeTransform<unknown, string> {
   transform(value: unknown): string {
     if (typeof value !== 'string') this.invalid();
-    const normalized = value.replace(/^ +| +$/g, '');
+    let start = 0;
+    let end = value.length;
+    while (start < end && value[start] === ' ') start++;
+    while (start < end && value[end - 1] === ' ') end--;
+    const normalized = value.slice(start, end);
     if (
       normalized.length < 1 ||
       normalized.length > 128 ||

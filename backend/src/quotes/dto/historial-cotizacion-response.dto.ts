@@ -37,7 +37,7 @@ export class CotizacionHistorialItemResponseDto {
     dto.fechaHora = item.fechaHora;
     dto.cotizacion =
       item.cotizacion instanceof Cotizacion
-        ? parseFloat(item.cotizacion.toDecimalString())
+        ? Number.parseFloat(item.cotizacion.toDecimalString())
         : item.cotizacion;
     dto.tipoEstrategia = item.tipoEstrategia;
     dto.idVersionEstrategia = item.idVersionEstrategia;
