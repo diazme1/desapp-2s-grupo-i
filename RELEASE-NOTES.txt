@@ -1,0 +1,24 @@
+---------------------------------------------------------------------
+TAG ENTREGA3.0
+---------------------------------------------------------------------
+
+NEW FEATURES (lo que se entrega y está funcionando):
+* Se incorporan tests automatizados de arquitectura para verificar la separación de capas del backend y detectar ciclos o acoplamientos prohibidos entre módulos. La suite también se ejecuta como control obligatorio en CI.
+* Se agrega auditoría HTTP transversal: cada request REST genera un evento JSON de una sola línea con timestamp, usuario, ruta, parámetros, status y duración. Los secretos, credenciales, tokens, cookies y API keys se redactan antes de escribir el evento en stdout.
+* Se incorpora `GET /metrics`, compatible con Prometheus, con contadores de requests y errores, histograma de duración y métricas del cache y de las lecturas del ranking.
+* Se incorporan endpoints de observabilidad para salud, readiness contra PostgreSQL, información de la aplicación y métricas funcionales del mercado en `GET /health`, `GET /health/readiness`, `GET /info` y `GET /monitoring/metrics`.
+* Se agrega una integración local con Prometheus y Grafana mediante Docker Compose, incluyendo el dashboard HTTP de la API provisionado automáticamente.
+* Se implementa cache temporal en memoria para `GET /players/ranking`, separado por estrategia, con TTL configurable, snapshot seguro, expiración, invalidación posterior a recálculos, compras, ventas y cambios de estrategia, además de fallback a PostgreSQL ante fallas.
+
+NOTES (consideraciones y funcionalidad fuera de alcance):
+* `RANKING_CACHE_TTL_MS` tiene un valor predeterminado de 30 segundos. Un valor cero o negativo deshabilita el cache. El cache es local al proceso de la API; no se agrega Redis ni otro store distribuido.
+* La auditoría HTTP se emite únicamente a stdout. No se persisten eventos ni se implementan retención, búsqueda o consulta histórica de logs.
+* `GET /metrics` no utiliza JWT; su protección en producción queda delegada a la red o al gateway.
+* Prometheus y Grafana están configurados para desarrollo local. Las credenciales predeterminadas de Grafana (`admin`/`admin`) no deben utilizarse en producción.
+* Validación realizada para esta entrega: build, lint, 90 suites unitarias (386 tests) y 9 tests de arquitectura exitosos. La suite E2E requiere PostgreSQL/Docker y no fue ejecutada en este entorno.
+
+KNOWN ISSUES (limitaciones conocidas):
+* En despliegues con varias réplicas, el cache del ranking no se comparte entre procesos y cada instancia puede tener una entrada local durante el TTL.
+* Los eventos de auditoría no cuentan con un backend de almacenamiento ni una herramienta de consulta histórica; deben ser recolectados por la infraestructura de logs del entorno.
+* Los documentos de especificación de las features 017, 018 y 019 conservan el estado documental `Draft`, aunque sus tareas de implementación están marcadas como completas.
+
