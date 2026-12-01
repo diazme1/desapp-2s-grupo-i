@@ -19,7 +19,9 @@ describe('configureApp', () => {
       .spyOn(SwaggerModule, 'setup')
       .mockImplementation(() => undefined);
     const app = {
+      use: jest.fn(),
       useGlobalFilters: jest.fn(),
+      useGlobalInterceptors: jest.fn(),
       useGlobalPipes: jest.fn(),
     } as unknown as INestApplication;
 
@@ -52,7 +54,9 @@ describe('configureApp', () => {
       .mockReturnValue(document as never);
     jest.spyOn(SwaggerModule, 'setup').mockImplementation(() => undefined);
     const app = {
+      use: jest.fn(),
       useGlobalFilters: jest.fn(),
+      useGlobalInterceptors: jest.fn(),
       useGlobalPipes: jest.fn(),
     } as unknown as INestApplication;
 
