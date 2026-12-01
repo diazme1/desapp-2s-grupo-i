@@ -1,5 +1,7 @@
 import { DynamicModule, Module } from '@nestjs/common';
+import { CacheModule } from '@nestjs/cache-manager';
 import { ConfigModule } from '@nestjs/config';
+import { ConfigService } from '@nestjs/config';
 import { validateEnvironment } from './config/environment';
 import { HealthModule } from './health/health.module';
 import { AuthModule } from './auth/auth.module';
@@ -20,6 +22,14 @@ export class AppModule {
           isGlobal: true,
           envFilePath,
           validate: validateEnvironment,
+        }),
+        CacheModule.registerAsync({
+          isGlobal: true,
+          imports: [ConfigModule],
+          inject: [ConfigService],
+          useFactory: (config: ConfigService) => ({
+            ttl: Math.max(0, config.getOrThrow<number>('RANKING_CACHE_TTL_MS')),
+          }),
         }),
         HealthModule,
         AuthModule,

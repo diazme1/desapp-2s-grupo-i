@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { AuthModule } from '../auth/auth.module';
 import { DATABASE_DATA_SOURCE, DatabaseModule } from '../database/database.module';
+import { MetricsModule } from '../metrics/metrics.module';
 import { QuoteHistoryController } from './quote-history.controller';
 import { QUOTE_HISTORY_REPOSITORY } from './quotes.repository';
 import { QUOTE_RECALCULATION_REPOSITORY } from './quote-recalculation.repository';
@@ -15,7 +16,7 @@ import { TypeOrmQuotesRepository } from './persistence/typeorm-quotes.repository
 import { TypeOrmQuoteOpeningWriter } from './persistence/typeorm-quote-opening-writer';
 
 @Module({
-  imports: [AuthModule, DatabaseModule],
+  imports: [AuthModule, DatabaseModule, MetricsModule],
   controllers: [QuoteHistoryController, QuotesController, RankingController],
   providers: [
     {
@@ -44,6 +45,6 @@ import { TypeOrmQuoteOpeningWriter } from './persistence/typeorm-quote-opening-w
     RecalcularCotizacionesService,
     RankingCotizacionesService,
   ],
-  exports: [QUOTE_OPENING_WRITER],
+  exports: [QUOTE_OPENING_WRITER, RankingCotizacionesService],
 })
 export class QuotesModule {}
